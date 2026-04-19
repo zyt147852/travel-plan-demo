@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✈️ 旅行规划助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .input-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #FF2442;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #FF2442 0%, #ff6b6b 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 36, 66, 0.4);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #FF2442;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #FF2442;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            display: none;
+        }
+        
+        .result.active {
+            display: block;
+        }
+        
+        .day-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .day-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #FF2442;
+        }
+        
+        .day-number {
+            background: linear-gradient(135deg, #FF2442 0%, #ff6b6b 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .day-title {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .schedule-item {
+            display: flex;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        
+        .schedule-item:hover {
+            transform: translateX(5px);
+            background: #fff0f3;
+        }
+        
+        .time-tag {
+            background: #FF2442;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 15px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .schedule-content h4 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .schedule-content p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .summary-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .summary-title span {
+            margin-right: 10px;
+            font-size: 1.5em;
+        }
+        
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .packing-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .packing-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.95em;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #FF2442;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #FF2442;
+            border: 2px solid #FF2442;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .packing-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✈️ 旅行规划助手</h1>
+            <p>输入目的地，AI为你生成完美行程</p>
+        </div>
+        
+        <div class="input-card">
+            <div class="form-group">
+                <label>📍 目的地</label>
+                <input type="text" id="destination" placeholder="例如：成都、大理、重庆..." value="成都">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📅 旅行天数</label>
+                    <select id="days">
+                        <option value="1">1天</option>
+                        <option value="2">2天</option>
+                        <option value="3" selected>3天</option>
+                        <option value="4">4天</option>
+                        <option value="5">5天</option>
+                        <option value="6">6天</option>
+                        <option value="7">7天</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>🎯 旅行风格</label>
+                    <select id="style">
+                        <option value="food">美食探索</option>
+                        <option value="sight">景点打卡</option>
+                        <option value="relax" selected>休闲度假</option>
+                        <option value="culture">文化体验</option>
+                        <option value="mix">综合体验</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="generate-btn" onclick="generateItinerary()">
+                🚀 生成专属行程
+            </button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>AI正在规划你的完美旅程...</p>
+        </div>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const destinations = {
+            '成都': {
+                food: ['宽窄巷子', '锦里古街', '建设路小吃街', '春熙路', '奎星楼街', '武侯祠', '杜甫草堂', '熊猫基地'],
+                sight: ['大熊猫繁育研究基地', '都江堰', '青城山', '武侯祠', '锦里', '宽窄巷子', '春熙路', '九眼桥'],
+                relax: ['人民公园喝茶', '锦江边漫步', '宽窄巷子闲逛', '太古里购物', '339电视塔', '东郊记忆', '麓湖', '黄龙溪古镇'],
+                culture: ['武侯祠', '杜甫草堂', '金沙遗址', '锦里', '文殊院', '青羊宫', '四川博物院', '蜀绣博物馆'],
+                mix: ['熊猫基地', '宽窄巷子', '锦里', '春熙路', '武侯祠', '人民公园', '太古里', '九眼桥']
+            },
+            '大理': {
+                food: ['古城小吃', '喜洲粑粑', '烤乳扇', '酸辣鱼', '白族三道茶', '洋人街餐厅', '人民路小吃', '双廊海鲜'],
+                sight: ['洱海', '苍山', '大理古城', '崇圣寺三塔', '喜洲古镇', '双廊', '蝴蝶泉', '南诏风情岛'],
+                relax: ['洱海边骑行', '古城晒太阳', '海边民宿发呆', '喜洲稻田漫步', '双廊看日落', '苍山索道', '才村码头', '龙龛码头'],
+                culture: ['大理古城', '崇圣寺三塔', '喜洲白族民居', '周城扎染', '剑川木雕', '本主庙', '文庙', '天主教堂'],
+                mix: ['洱海', '古城', '苍山', '喜洲', '双廊', '三塔', '才村', '龙龛']
+            },
+            '重庆': {
+                food: ['洪崖洞', '解放碑好吃街', '磁器口', '八一路', '较场口', '南滨路', '观音桥', '大学城'],
+                sight: ['洪崖洞', '解放碑', '长江索道', '磁器口', '李子坝', '鹅岭二厂', '南山一棵树', '朝天门'],
+                relax: ['南滨路漫步', '磁器口喝茶', '洪崖洞夜景', '鹅岭公园', '山城步道', '北仓文创', '金山意库', '黄桷坪'],
+                culture: ['三峡博物馆', '磁器口古镇', '湖广会馆', '罗汉寺', '老君洞', '华岩寺', '巴渝文化村', '抗战遗址'],
+                mix: ['洪崖洞', '解放碑', '长江索道', '磁器口', '李子坝', '鹅岭二厂', '南山', '南滨路']
+            }
+        };
+        
+        const defaultDest = {
+            food: ['当地美食街', '老字号餐厅', '夜市小吃', '特色餐厅', '网红打卡店', '传统市场', '美食广场', '本地小店'],
+            sight: ['著名景点A', '著名景点B', '地标建筑', '历史古迹', '自然风光', '城市公园', '博物馆', '观景台'],
+            relax: ['市中心漫步', '公园休闲', '河边散步', '咖啡馆', '购物中心', '老城区', '文创园区', '夜市'],
+            culture: ['博物馆', '历史街区', '文化遗址', '传统建筑', '艺术馆', '古寺', '民俗村', '纪念馆'],
+            mix: ['热门景点', '美食街', '文化区', '购物区', '公园', '夜景地', '老城区', '新地标']
+        };
+        
+        function getDestData(dest, style) {
+            const data = destinations[dest] || defaultDest;
+            return data[style] || data['mix'] || defaultDest[style];
+        }
+        
+        function generateItinerary() {
+            const dest = document.getElementById('destination').value || '目的地';
+            const days = parseInt(document.getElementById('days').value);
+            const style = document.getElementById('style').value;
+            const styleNames = {
+                'food': '美食探索',
+                'sight': '景点打卡',
+                'relax': '休闲度假',
+                'culture': '文化体验',
+                'mix': '综合体验'
+            };
+            
+            // 显示加载
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('result').classList.remove('active');
+            
+            // 模拟AI思考时间
+            setTimeout(() => {
+                const spots = getDestData(dest, style);
+                let html = '';
+                
+                for (let i = 1; i <= days; i++) {
+                    const daySpots = [];
+                    for (let j = 0; j < 3; j++) {
+                        daySpots.push(spots[(i * 3 + j) % spots.length]);
+                    }
+                    
+                    html += `
+                        <div class="day-card">
+                            <div class="day-header">
+                                <div class="day-number">D${i}</div>
+                                <div class="day-title">第${i}天 · ${dest}探索之旅</div>
+                            </div>
+                            
+                            <div class="schedule-item">
+                                <div class="time-tag">上午</div>
+                                <div class="schedule-content">
+                                    <h4><span class="emoji">🌅</span>${daySpots[0]}</h4>
+                                    <p>开启美好的一天，感受${dest}的独特魅力，体验当地${styleNames[style]}的精髓。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="schedule-item">
+                                <div class="time-tag">下午</div>
+                                <div class="schedule-content">
+                                    <h4><span class="emoji">☀️</span>${daySpots[1]}</h4>
+                                    <p>深入探索，发现隐藏的宝藏地点，品尝地道美食，记录美好瞬间。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="schedule-item">
+                                <div class="time-tag">晚上</div>
+                                <div class="schedule-content">
+                                    <h4><span class="emoji">🌙</span>${daySpots[2]}</h4>
+                                    <p>夜幕降临，感受${dest}的另一面，享受悠闲的夜晚时光。</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // 预算和打包清单
+                const budgets = {
+                    'food': { hotel: '300-500', food: '200-400', transport: '50-100', total: '550-1000' },
+                    'sight': { hotel: '300-500', food: '150-250', transport: '100-200', total: '550-950' },
+                    'relax': { hotel: '400-800', food: '150-250', transport: '50-100', total: '600-1150' },
+                    'culture': { hotel: '300-500', food: '150-250', transport: '50-150', total: '500-900' },
+                    'mix': { hotel: '350-600', food: '180-300', transport: '80-150', total: '610-1050' }
+                };
+                
+                const budget = budgets[style];
+                const packing = ['身份证', '手机充电器', '舒适的鞋子', '换洗衣物', '洗漱用品', '雨伞', '相机', '常用药品'];
+                
+                html += `
+                    <div class="summary-card">
+                        <div class="summary-title"><span>💰</span>预算预估（每人每天）</div>
+                        <div class="budget-item">
+                            <span>住宿</span>
+                            <span>¥${budget.hotel}</span>
+                        </div>
+                        <div class="budget-item">
+                            <span>餐饮</span>
+                            <span>¥${budget.food}</span>
+                        </div>
+                        <div class="budget-item">
+                            <span>交通</span>
+                            <span>¥${budget.transport}</span>
+                        </div>
+                        <div class="budget-item" style="border-top: 2px solid rgba(255,255,255,0.3); margin-top: 10px; padding-top: 15px; font-weight: bold;">
+                            <span>总计</span>
+                            <span>¥${budget.total}</span>
+                        </div>
+                        
+                        <div class="summary-title" style="margin-top: 25px;"><span>🎒</span>打包清单</div>
+                        <div class="packing-list">
+                            ${packing.map(item => `<div class="packing-item">✓ ${item}</div>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="action-btns">
+                        <button class="action-btn btn-primary" onclick="copyItinerary()">📋 复制行程</button>
+                        <button class="action-btn btn-secondary" onclick="generateItinerary()">🔄 重新生成</button>
+                    </div>
+                `;
+                
+                document.getElementById('result').innerHTML = html;
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('result').classList.add('active');
+                
+                // 滚动到结果
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+                
+            }, 1500);
+        }
+        
+        function copyItinerary() {
+            const result = document.getElementById('result');
+            const text = result.innerText;
+            
+            // 创建临时textarea来复制
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            alert('行程已复制到剪贴板！');
+        }
+    </script>
+</body>
+</html>
